@@ -1,5 +1,11 @@
-# Cloudflare Pages configuration for the static Next.js export.
-# The project name must match the Pages project name in the Cloudflare dashboard.
+# Cloudflare Workers configuration: serves the static Next.js export (out/) as static assets.
+# `name` must match the Worker name in the Cloudflare dashboard.
 name = "acbsp-portal"
-pages_build_output_dir = "out"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./out"
+# /login serves login.html, /admin/dashboard serves admin/dashboard.html, and so on.
+html_handling = "auto-trailing-slash"
+# Unknown addresses get out/404.html with a 404 status.
+not_found_handling = "404-page"

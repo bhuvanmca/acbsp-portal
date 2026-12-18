@@ -24,48 +24,44 @@ npm run build
 
 This writes a static site to `out/`. There is no server code.
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare (Workers static assets)
 
-The site is static, so it runs on Cloudflare Pages with no server or Workers code.
+The site is static: Cloudflare serves the files in `out/`. No server code runs.
 
 Cloudflare files in this folder:
 
 | File | Purpose |
 |---|---|
-| `wrangler.toml` | Project name (`acbsp-portal`) and output folder (`out`) |
+| `wrangler.toml` | Worker name (`acbsp-portal`) and the `[assets]` folder (`./out`), with a 404 page for unknown addresses |
 | `.node-version` | Tells the Cloudflare build to use Node.js 22 |
 | `public/_headers` | Security headers on every page, and long-term caching for `/_next/static/*` |
 | `next.config.mjs` | `output: 'export'` makes `npm run build` write static files to `out/` |
 
-### Option A: connect the GitHub repo (recommended, once the repo exists)
+### Connected to GitHub (current setup)
 
-1. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, and choose the repo.
-2. Name the project `acbsp-portal` (the same name as in `wrangler.toml`).
-3. Build settings:
+Repo: `bhuvanmca/acbsp-portal`. In Cloudflare: **Workers & Pages → Create → Workers → Import a repository**, with:
 
 | Setting | Value |
 |---|---|
-| Framework preset | Next.js (Static HTML Export) |
+| Project (Worker) name | `acbsp-portal`, which must match `name` in `wrangler.toml` |
 | Build command | `npm run build` |
-| Build output directory | `out` |
-| Root directory | `nextjs-app`, if the repo also contains the old static site |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | leave empty |
 
-4. Click **Save and Deploy**. Every push to the main branch then deploys automatically, and every other branch gets its own preview link.
+Every push to `main` builds and deploys automatically. The site is served at `acbsp-portal.<your-subdomain>.workers.dev`.
 
-### Option B: deploy from this computer (no GitHub needed)
+### Deploy from this computer
 
 ```
 npm install
 npx wrangler login      # opens the browser to sign in to Cloudflare, one time only
 npm run preview         # optional: test the built site locally, as Cloudflare would serve it
-npm run deploy          # builds, then uploads out/ to the acbsp-portal project
+npm run deploy          # builds, then uploads out/ to the acbsp-portal Worker
 ```
-
-The first `npm run deploy` creates the project if it doesn't exist yet and prints the `*.pages.dev` link.
 
 ### Custom domain (optional)
 
-In the Pages project: **Custom domains → Set up a custom domain**.
+In the Worker: **Settings → Domains & Routes → Add → Custom domain**.
 
 ## Pages
 
