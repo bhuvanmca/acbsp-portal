@@ -1,27 +1,20 @@
 'use client';
 
 import { Fragment, useState } from 'react';
-import AppShell, { COLLEGE_LINKS } from '@/components/AppShell';
+import CollegePage from '@/components/CollegePage';
 import { Badge, Card, CardTitle, ProgressBar, btnIcon, btnPrimary, btnSecondary, th, td } from '@/components/ui';
 import { ConfirmDialog, notify } from '@/components/overlays';
-import { useRequireRole } from '@/lib/auth';
-import { useAppData } from '@/lib/useAppData';
 import {
-  STANDARD_TONE, assessmentSummary, canEditAssessment, findInstitution,
+  STANDARD_TONE, assessmentSummary, canEditAssessment,
   setStandardNotes, setStandardScore, submitAssessment,
 } from '@/lib/data';
 
-export default function SelfAssessmentPage() {
-  const session = useRequireRole('college');
-  const { data, update } = useAppData(!!session);
+function SelfAssessment({ session, data, update, inst, readOnly }) {
   const [openNotes, setOpenNotes] = useState(null); // standard index being edited
   const [draft, setDraft] = useState('');
   const [confirmSubmit, setConfirmSubmit] = useState(false);
 
-  if (!session || !data) return null;
-
-  const inst = findInstitution(data, session.institutionId);
-  const editable = canEditAssessment(inst);
+  const editable = canEditAssessment(inst) && !readOnly;
   const sum = assessmentSummary(data);
 
   function changeScore(idx, score) {
@@ -47,13 +40,8 @@ export default function SelfAssessmentPage() {
   }
 
   return (
-    <AppShell
-      title="Self Assessment"
-      subtitle={inst ? `${inst.name} · score each ACBSP standard from 0 to 5` : 'Score each ACBSP standard from 0 to 5'}
-      userName={session.name}
-      links={COLLEGE_LINKS}
-    >
-      {!editable && (
+    <>
+      {!editable && !readOnly && (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-info-ink/30 bg-info-bg px-5 py-4 text-info-ink">
           <i className="bi bi-lock-fill mt-0.5 text-lg" />
           <div>
@@ -184,6 +172,17 @@ export default function SelfAssessmentPage() {
         onConfirm={doSubmit}
         onCancel={() => setConfirmSubmit(false)}
       />
-    </AppShell>
+    </>
+  );
+}
+
+export default function SelfAssessmentPage() {
+  return (
+    <CollegePage
+      module="assessment"
+      title="Self Assessment"
+      subtitle={(inst) => (inst ? `${inst.name} · score each ACBSP standard from 0 to 5` : 'Score each ACBSP standard from 0 to 5')}
+      Body={SelfAssessment}
+    />
   );
 }

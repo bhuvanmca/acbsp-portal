@@ -47,7 +47,7 @@ export default function ActivityPage() {
       onReset={reload}
     >
       {/* Type summary: click to filter */}
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
         {Object.entries(ACTIVITY_TYPES).map(([key, t]) => (
           <button
             key={key}

@@ -1,30 +1,27 @@
 'use client';
 
-import AppShell, { COLLEGE_LINKS } from '@/components/AppShell';
-import { Badge, Card, CardTitle, LifecycleStepper, ProgressBar, ViewAllLink } from '@/components/ui';
-import { useRequireRole } from '@/lib/auth';
-import { useAppData } from '@/lib/useAppData';
-import { ACTIVITY_TYPES, STANDARD_TONE, assessmentSummary, canEditAssessment, findInstitution, formatDate, sortedActivity } from '@/lib/data';
+import CollegePage from '@/components/CollegePage';
+import { Badge, Card, CardTitle, KpiCard, LifecycleStepper, ProgressBar, StepTracker, ViewAllLink } from '@/components/ui';
+import { ACTIVITY_TYPES, STANDARD_TONE, assessmentSummary, canEditAssessment, formatDate, sortedActivity } from '@/lib/data';
+import {
+  APP_STEPS, CURRENT_CYCLE, applicationStep, criteriaSummary, formatMoney, paymentSummary, pct,
+  profileCompletion, weightedScore,
+} from '@/lib/college';
 
-export default function CollegeDashboard() {
-  const session = useRequireRole('college');
-  const { data } = useAppData(!!session);
-
-  if (!session || !data) return null;
-
-  const inst = findInstitution(data, session.institutionId);
+function Dashboard({ session, data, inst }) {
+  const col = data.college;
   const sum = assessmentSummary(data);
   const progress = inst ? inst.progress : sum.pct;
   const editable = canEditAssessment(inst);
   const myActivity = sortedActivity(data).filter((a) => a.institutionId === session.institutionId).slice(0, 5);
+  const crit = criteriaSummary(col.criteria);
+  const step = applicationStep(data, inst);
+  const pay = paymentSummary(col.invoices.filter((i) => i.cycle === CURRENT_CYCLE));
+  const docsThisYear = col.documents.filter((d) => d.cycle === CURRENT_CYCLE).length;
+  const app = col.application.active;
 
   return (
-    <AppShell
-      title={inst ? inst.name : 'Institution Dashboard'}
-      subtitle="Your accreditation progress and self assessment"
-      userName={session.name}
-      links={COLLEGE_LINKS}
-    >
+    <>
       {!editable && (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-info-ink/30 bg-info-bg px-5 py-4 text-info-ink">
           <i className="bi bi-send-check-fill mt-0.5 text-lg" />
@@ -34,6 +31,24 @@ export default function CollegeDashboard() {
           </div>
         </div>
       )}
+
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard label="Profile completion" value={`${profileCompletion(col.profile)}%`} icon="bi-bank" tone="info" href="/college/profile" />
+        <KpiCard label="Accreditation status" value={inst ? inst.status : '—'} icon="bi-patch-check" tone="success" href="/college/results" />
+        <KpiCard label="Application status" value={APP_STEPS[step]} icon="bi-send" tone="warning" href="/college/application" />
+        <KpiCard label="Framework criteria completed" value={`${crit.completed} / ${crit.total}`} icon="bi-diagram-3" tone="success" href="/college/framework" />
+        <KpiCard label={`Documents uploaded (${CURRENT_CYCLE})`} value={docsThisYear} icon="bi-folder2-open" tone="info" href="/college/documentation" />
+        <KpiCard label="AI self-assessment average" value={pct(weightedScore(col.criteria, 'ai'))} icon="bi-stars" tone="neutral" href="/college/ai-assessment" />
+        <KpiCard label="Reviewer evaluation score" value={pct(weightedScore(col.criteria, 'reviewerScore'))} icon="bi-clipboard-data" tone="info" href="/college/results" />
+        <KpiCard label="Payments due" value={pay.outstanding ? formatMoney(pay.outstanding) : 'All paid'} icon="bi-credit-card" tone={pay.outstanding ? 'warning' : 'success'} href="/college/payments" />
+      </div>
+
+      <Card className="mb-6">
+        <CardTitle icon="bi-send" action={<ViewAllLink href="/college/application">View application</ViewAllLink>}>
+          {app ? `Application ${app.id} (${app.type})` : 'Accreditation Application'}
+        </CardTitle>
+        <StepTracker steps={APP_STEPS} current={step} complete={step === APP_STEPS.length - 1} />
+      </Card>
 
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -95,6 +110,16 @@ export default function CollegeDashboard() {
           )}
         </Card>
       </div>
-    </AppShell>
+    </>
+  );
+}
+
+export default function CollegeDashboard() {
+  return (
+    <CollegePage
+      title={(inst) => (inst ? inst.name : 'Institution Dashboard')}
+      subtitle="Your accreditation progress, compliance and performance"
+      Body={Dashboard}
+    />
   );
 }

@@ -6,6 +6,7 @@ export const TONES = {
   info: 'bg-info-bg text-info-ink',
   warning: 'bg-warning-bg text-warning-ink',
   neutral: 'bg-neutral-bg text-neutral-ink',
+  danger: 'bg-danger-bg text-danger-ink',
 };
 
 export function Badge({ tone = 'neutral', children }) {
@@ -141,4 +142,39 @@ export function LifecycleStepper({ stage }) {
       })}
     </ol>
   );
+}
+
+// Multi-step tracker that wraps on small screens (application progress).
+export function StepTracker({ steps, current, complete = false }) {
+  return (
+    <ol className="grid grid-cols-3 gap-y-4 sm:grid-cols-6 xl:grid-cols-11" aria-label="Application progress">
+      {steps.map((s, idx) => {
+        const done = idx < current || (complete && idx === current);
+        const now = idx === current && !done;
+        return (
+          <li key={s} className="relative flex flex-col items-center px-1 text-center" aria-current={now ? 'step' : undefined}>
+            {idx > 0 && <span className={`absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2 ${idx <= current ? 'bg-accent' : 'bg-line'}`} aria-hidden="true" />}
+            <span className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold ${done ? 'border-accent bg-accent text-on-accent' : now ? 'border-info-ink bg-surface text-info-ink ring-4 ring-info-bg' : 'border-line bg-surface text-muted'}`}>
+              {done ? <i className="bi bi-check-lg" /> : idx + 1}
+            </span>
+            <span className={`mt-1.5 text-[11px] font-semibold leading-tight ${now ? 'text-ink' : 'text-muted'}`}>{s}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// Compact KPI tile used on the institution dashboard.
+export function KpiCard({ label, value, icon, tone = 'neutral', href }) {
+  const body = (
+    <div className="flex h-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition-shadow hover:shadow-[0_8px_24px_rgba(7,27,50,0.08)]">
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg ${TONES[tone] || TONES.neutral}`}><i className={`bi ${icon}`} /></span>
+      <span className="min-w-0">
+        <span className="block truncate text-xl font-extrabold tabular-nums text-ink">{value}</span>
+        <span className="block truncate text-xs font-medium text-muted">{label}</span>
+      </span>
+    </div>
+  );
+  return href ? <Link href={href} className="block h-full rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/30">{body}</Link> : body;
 }
