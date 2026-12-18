@@ -1,4 +1,5 @@
 // Shared, styling-only building blocks. All colors adapt to light/dark mode.
+import Link from 'next/link';
 
 export const TONES = {
   success: 'bg-success-bg text-success-ink',
@@ -32,17 +33,20 @@ export function Card({ className = '', children, ...rest }) {
   );
 }
 
-export function CardTitle({ children, icon }) {
+export function CardTitle({ children, icon, action }) {
   return (
-    <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-ink">
-      {icon && <i className={`bi ${icon} text-accent-ink`} />}
-      {children}
-    </h2>
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+        {icon && <i className={`bi ${icon} text-accent-ink`} />}
+        {children}
+      </h2>
+      {action}
+    </div>
   );
 }
 
-export function StatCard({ label, value, icon, tone = 'neutral' }) {
-  return (
+export function StatCard({ label, value, icon, tone = 'neutral', href }) {
+  const card = (
     <Card className="flex h-full items-center justify-between transition-shadow hover:shadow-[0_8px_24px_rgba(7,27,50,0.08)]">
       <div>
         <div className="text-[13px] font-medium text-muted">{label}</div>
@@ -52,6 +56,15 @@ export function StatCard({ label, value, icon, tone = 'neutral' }) {
         <i className={`bi ${icon}`} />
       </div>
     </Card>
+  );
+  return href ? <Link href={href} className="block h-full rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/30">{card}</Link> : card;
+}
+
+export function ViewAllLink({ href, children }) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-link hover:underline">
+      {children}<i className="bi bi-arrow-right" />
+    </Link>
   );
 }
 
@@ -76,6 +89,56 @@ export function Logo({ size = 40 }) {
   );
 }
 
-// Table helpers, so both dashboards' tables look the same.
+// Table helpers, so every table looks the same.
 export const th = 'px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted';
 export const td = 'px-3 py-3';
+
+// Buttons and form fields.
+const btnBase = 'inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+export const btnPrimary = `${btnBase} bg-accent text-on-accent hover:bg-accent-hover`;
+export const btnSecondary = `${btnBase} border border-line bg-surface text-ink hover:bg-subtle`;
+export const btnDanger = `${btnBase} bg-danger-ink text-white hover:brightness-110 dark:text-navy-900`;
+export const btnIcon = 'inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-40';
+export const inputCls = 'h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/20';
+export const fieldLabel = 'mb-1.5 block text-sm font-semibold text-ink';
+export const fieldError = 'mt-1 text-sm text-danger-ink';
+
+export function EmptyState({ icon = 'bi-inbox', title, children }) {
+  return (
+    <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-subtle text-xl text-muted"><i className={`bi ${icon}`} /></div>
+      <div className="font-semibold text-ink">{title}</div>
+      {children && <div className="mt-1 text-sm text-muted">{children}</div>}
+    </div>
+  );
+}
+
+const STEPS = ['Application', 'Self Assessment', 'Peer Review', 'Certified'];
+
+export function LifecycleStepper({ stage }) {
+  const current = Math.max(0, STEPS.indexOf(stage));
+  return (
+    <ol className="flex items-start">
+      {STEPS.map((s, idx) => {
+        const done = idx < current || (stage === 'Certified' && idx === current);
+        const now = idx === current && !done;
+        const dot = done
+          ? 'bg-accent text-on-accent border-accent'
+          : now
+            ? 'bg-surface text-info-ink border-info-ink ring-4 ring-info-bg'
+            : 'bg-surface text-muted border-line';
+        return (
+          <li key={s} className="relative flex flex-1 flex-col items-center text-center">
+            {idx > 0 && (
+              <span className={`absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2 ${idx <= current ? 'bg-accent' : 'bg-line'}`} aria-hidden="true" />
+            )}
+            <span className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-bold ${dot}`}>
+              {done ? <i className="bi bi-check-lg" /> : idx + 1}
+            </span>
+            <span className={`mt-2 text-xs font-semibold sm:text-sm ${idx === current ? 'text-ink' : 'text-muted'}`}>{s}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

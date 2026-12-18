@@ -1,17 +1,42 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { logout } from '@/lib/auth';
+import { resetData, saveData } from '@/lib/storage';
+import { logActivity } from '@/lib/data';
 import ThemeToggle from '@/components/ThemeToggle';
+import { ConfirmDialog, ToastStack, notify } from '@/components/overlays';
 import { Logo } from '@/components/ui';
 
+export const ADMIN_LINKS = [
+  { href: '/admin/dashboard', icon: 'bi-speedometer2', label: 'Dashboard' },
+  { href: '/admin/institutions', icon: 'bi-bank2', label: 'Institutions' },
+  { href: '/admin/activity', icon: 'bi-clock-history', label: 'Recent Activity' },
+];
+
+export const COLLEGE_LINKS = [
+  { href: '/college/dashboard', icon: 'bi-speedometer2', label: 'Dashboard' },
+  { href: '/college/self-assessment', icon: 'bi-clipboard-check', label: 'Self Assessment' },
+];
+
 // Dashboard frame: collapsible sidebar (drawer on phones) + top bar.
-// links: [{ href, icon, label, active?, onClick? }]. Sign Out is always last, as before.
-export default function AppShell({ links, title, subtitle, userName, children }) {
+// onReset: when given, shows "Reset Demo Data" (with confirmation) and is called after the reset.
+export default function AppShell({ links, title, subtitle, userName, onReset, actions, children }) {
   const router = useRouter();
+  const pathname = usePathname() || '';
   const [collapsed, setCollapsed] = useState(false);
+  // Remember the collapsed/expanded sidebar across pages and visits.
+  useEffect(() => {
+    try { setCollapsed(localStorage.getItem('accredPortal.sidebarCollapsed') === '1'); } catch { /* ignore */ }
+  }, []);
+  function setCollapsedSaved(next) {
+    setCollapsed(next);
+    try { localStorage.setItem('accredPortal.sidebarCollapsed', next ? '1' : '0'); } catch { /* ignore */ }
+  }
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   function handleSignOut(e) {
     e.preventDefault();
@@ -20,14 +45,25 @@ export default function AppShell({ links, title, subtitle, userName, children })
   }
 
   function toggleMenu() {
-    if (window.matchMedia('(min-width: 768px)').matches) setCollapsed((c) => !c);
+    if (window.matchMedia('(min-width: 768px)').matches) setCollapsedSaved(!collapsed);
     else setMobileOpen((o) => !o);
   }
 
+  function doReset() {
+    const d = resetData();
+    logActivity(d, { type: 'system', text: 'Demo data was reset' });
+    saveData(d);
+    setConfirmReset(false);
+    onReset?.();
+    notify('Demo data has been reset.');
+  }
+
+  const isActive = (href) => pathname === href || pathname.startsWith(`${href}/`);
   const labelCls = collapsed ? 'md:hidden' : '';
   const linkBase = 'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors';
   const linkIdle = 'text-slate-300 hover:bg-white/6 hover:text-white';
   const linkActive = 'bg-teal-500/15 text-cyan-300 shadow-[inset_3px_0_0_#5CE1D5]';
+  const center = collapsed ? 'md:justify-center' : '';
   const initial = (userName || '?').trim().charAt(0).toUpperCase();
 
   return (
@@ -51,27 +87,36 @@ export default function AppShell({ links, title, subtitle, userName, children })
         <nav className="flex flex-1 flex-col gap-1 p-3">
           <div className={`px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 ${labelCls}`}>Menu</div>
           {links.map((l) => (
-            <a
-              key={l.label}
-              href={l.href || '#'}
+            <Link
+              key={l.href}
+              href={l.href}
               title={l.label}
-              className={`${linkBase} ${l.active ? linkActive : linkIdle} ${collapsed ? 'md:justify-center' : ''}`}
-              onClick={(e) => {
-                if (l.onClick) { e.preventDefault(); l.onClick(); }
-                setMobileOpen(false);
-              }}
+              aria-current={isActive(l.href) ? 'page' : undefined}
+              className={`${linkBase} ${isActive(l.href) ? linkActive : linkIdle} ${center}`}
+              onClick={() => setMobileOpen(false)}
             >
               <i className={`bi ${l.icon} text-base`} />
               <span className={labelCls}>{l.label}</span>
-            </a>
+            </Link>
           ))}
+
+          {onReset && (
+            <>
+              <div className={`mt-4 px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 ${labelCls}`}>System</div>
+              <a
+                href="#"
+                title="Reset Demo Data"
+                className={`${linkBase} ${linkIdle} ${center}`}
+                onClick={(e) => { e.preventDefault(); setMobileOpen(false); setConfirmReset(true); }}
+              >
+                <i className="bi bi-arrow-counterclockwise text-base" />
+                <span className={labelCls}>Reset Demo Data</span>
+              </a>
+            </>
+          )}
+
           <div className="mt-auto border-t border-white/5 pt-3">
-            <a
-              href="#"
-              title="Sign Out"
-              className={`${linkBase} ${linkIdle} ${collapsed ? 'md:justify-center' : ''}`}
-              onClick={handleSignOut}
-            >
+            <a href="#" title="Sign Out" className={`${linkBase} ${linkIdle} ${center}`} onClick={handleSignOut}>
               <i className="bi bi-box-arrow-left text-base" />
               <span className={labelCls}>Sign Out</span>
             </a>
@@ -85,7 +130,7 @@ export default function AppShell({ links, title, subtitle, userName, children })
             type="button"
             onClick={toggleMenu}
             aria-label="Toggle menu"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-subtle hover:text-ink"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-subtle hover:text-ink"
           >
             <i className="bi bi-list text-xl md:hidden" />
             <i className={`bi ${collapsed ? 'bi-layout-sidebar' : 'bi-layout-sidebar-inset'} hidden text-lg md:inline`} />
@@ -95,16 +140,28 @@ export default function AppShell({ links, title, subtitle, userName, children })
             {subtitle && <p className="hidden truncate text-xs text-muted sm:block">{subtitle}</p>}
           </div>
           <div className="ml-auto flex items-center gap-2">
+            {actions}
             <ThemeToggle className="text-muted hover:bg-subtle hover:text-ink" />
             <div className="flex items-center gap-2 rounded-full border border-line bg-subtle py-1 pl-1 pr-1 sm:pr-3">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent">{initial}</span>
-              <span className="hidden text-sm font-semibold text-ink sm:inline">{userName}</span>
+              <span className="hidden text-sm font-semibold text-ink lg:inline">{userName}</span>
             </div>
           </div>
         </header>
 
         <main className="mx-auto max-w-7xl p-4 md:p-8">{children}</main>
       </div>
+
+      <ConfirmDialog
+        open={confirmReset}
+        title="Reset demo data?"
+        message="This puts all institutions, scores, notes and activity back to the original demo data. Changes you made will be lost."
+        confirmLabel="Reset data"
+        danger
+        onConfirm={doReset}
+        onCancel={() => setConfirmReset(false)}
+      />
+      <ToastStack />
     </div>
   );
 }
