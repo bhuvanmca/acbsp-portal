@@ -6,8 +6,8 @@
     "dev": "next dev",
     "build": "next build && node scripts/flatten-prefetch.mjs",
     "start": "next start",
-    "preview": "next build && wrangler dev",
-    "deploy": "next build && wrangler deploy"
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "bootstrap-icons": "^1.11.3",
