@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by a `dark` class on <html> (set before paint in app/layout.jsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Fixed brand colors: same in light and dark (login background, sidebar, logo). */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-navy-950: #050F1D;
+  --color-navy-900: #071B32;
+  --color-navy-700: #0B3552;
+  --color-teal-500: #10B9AE;
+  --color-teal-700: #0B7A73;
+  --color-cyan-300: #5CE1D5;
+}
+
+/* Adaptive colors: utilities like bg-surface or text-ink switch with the theme. */
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-track: var(--track);
+
+  --color-accent: var(--accent);             /* button background */
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);       /* text on accent */
+  --color-accent-ink: var(--accent-ink);     /* accent-colored text on surface */
+  --color-link: var(--link);
+
+  --color-success-bg: var(--success-bg);
+  --color-success-ink: var(--success-ink);
+  --color-info-bg: var(--info-bg);
+  --color-info-ink: var(--info-ink);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-ink: var(--warning-ink);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-ink: var(--neutral-ink);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-line: var(--danger-line);
+}
+
+/* Light. All text pairs meet WCAG AA (4.5:1). */
+:root {
+  color-scheme: light;
+  --page: #F4F7FB;
+  --surface: #FFFFFF;
+  --subtle: #F8FAFC;
+  --line: #E2E8F0;
+  --ink: #071B32;
+  --muted: #5B6B80;
+  --track: #E2E8F0;
+
+  --accent: #0B7A73;
+  --accent-hover: #096660;
+  --on-accent: #FFFFFF;
+  --accent-ink: #0B7A73;
+  --link: #07709A;
+
+  --success-bg: #E6F7F5;  --success-ink: #0B7A73;
+  --info-bg: #E6F2F8;     --info-ink: #07709A;
+  --warning-bg: #FFF7E6;  --warning-ink: #92400E;
+  --neutral-bg: #F1F5F9;  --neutral-ink: #475569;
+  --danger-bg: #FEF2F2;   --danger-ink: #B91C1C;  --danger-line: #FECACA;
+}
+
+/* Dark: navy surfaces, cyan accent with navy text on it. */
+.dark {
+  color-scheme: dark;
+  --page: #0A1628;
+  --surface: #10233A;
+  --subtle: #0D1D31;
+  --line: #1E3A56;
+  --ink: #E2E8F0;
+  --muted: #94A3B8;
+  --track: #1E3A56;
+
+  --accent: #5CE1D5;
+  --accent-hover: #7EE8DF;
+  --on-accent: #071B32;
+  --accent-ink: #5CE1D5;
+  --link: #7DD3FC;
+
+  --success-bg: rgba(92, 225, 213, 0.12);   --success-ink: #5CE1D5;
+  --info-bg: rgba(125, 211, 252, 0.12);     --info-ink: #7DD3FC;
+  --warning-bg: rgba(251, 191, 36, 0.12);   --warning-ink: #FCD34D;
+  --neutral-bg: rgba(148, 163, 184, 0.14);  --neutral-ink: #CBD5E1;
+  --danger-bg: rgba(248, 113, 113, 0.12);   --danger-ink: #FCA5A5;  --danger-line: rgba(248, 113, 113, 0.35);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+}

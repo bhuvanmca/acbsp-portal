@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B3552"/>
+      <stop offset="1" stop-color="#10B9AE"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="300" fill="url(#sky)"/>
+  <g fill="#E2E8F0" opacity="0.9">
+    <!-- main hall -->
+    <polygon points="300,120 400,70 500,120"/>
+    <rect x="310" y="120" width="180" height="140"/>
+    <g fill="#94A3B8">
+      <rect x="325" y="135" width="12" height="110"/><rect x="355" y="135" width="12" height="110"/>
+      <rect x="385" y="135" width="12" height="110"/><rect x="415" y="135" width="12" height="110"/>
+      <rect x="445" y="135" width="12" height="110"/><rect x="470" y="135" width="12" height="110"/>
+    </g>
+    <!-- side wings -->
+    <rect x="160" y="160" width="150" height="100"/>
+    <rect x="490" y="160" width="150" height="100"/>
+    <g fill="#64748B">
+      <rect x="175" y="175" width="18" height="22"/><rect x="205" y="175" width="18" height="22"/><rect x="235" y="175" width="18" height="22"/><rect x="265" y="175" width="18" height="22"/>
+      <rect x="175" y="210" width="18" height="22"/><rect x="205" y="210" width="18" height="22"/><rect x="235" y="210" width="18" height="22"/><rect x="265" y="210" width="18" height="22"/>
+      <rect x="505" y="175" width="18" height="22"/><rect x="535" y="175" width="18" height="22"/><rect x="565" y="175" width="18" height="22"/><rect x="595" y="175" width="18" height="22"/>
+      <rect x="505" y="210" width="18" height="22"/><rect x="535" y="210" width="18" height="22"/><rect x="565" y="210" width="18" height="22"/><rect x="595" y="210" width="18" height="22"/>
+    </g>
+  </g>
+  <rect y="258" width="800" height="42" fill="#071B32" opacity="0.6"/>
+</svg>

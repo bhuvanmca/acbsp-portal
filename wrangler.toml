@@ -1,0 +1,5 @@
+# Cloudflare Pages configuration for the static Next.js export.
+# The project name must match the Pages project name in the Cloudflare dashboard.
+name = "acbsp-portal"
+pages_build_output_dir = "out"
+compatibility_date = "2026-12-01"
